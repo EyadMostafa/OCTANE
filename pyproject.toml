@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "octane"
+version = "0.1.0"
+description = "A real-time MMA Computer Vision Intelligence System for strike detection, pose estimation, and tactical analytics."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Eyad Mostafa", email = "eyadbu3@gmail.com" }
+]
+dependencies = [
+    # Computer Vision & ML
+    # "torch>=2.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "ipykernel>=6.25.0"
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+
+[tool.isort]
+profile = "black"
