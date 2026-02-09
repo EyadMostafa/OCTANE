@@ -212,3 +212,4 @@ local_testing
 !data/.gitkeep
 models/*
 !models/.gitkeep
+notes.txt
