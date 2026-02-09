@@ -210,4 +210,5 @@ __marimo__/
 local_testing
 .history/
 !data/.gitkeep
+models/*
 !models/.gitkeep
