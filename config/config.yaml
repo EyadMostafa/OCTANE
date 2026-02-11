@@ -1,0 +1,4 @@
+general:
+  debug: false
+  log_level: INFO
+  supress_user_warnings: true

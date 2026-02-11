@@ -53,25 +53,14 @@ class GeneralSettings(BaseModel):
     log_level: str = Field("INFO", description="Logging level (DEBUG, INFO, WARNING, ERROR).")
     suppress_user_warnings: bool = Field(True, description="Globally suppress user warnings.")
 
-class FeatureSettings(BaseModel):
-    """Example of a nested settings group specific to business logic."""
-    enable_cache: bool = Field(True)
-    cache_dir: Path = Field(Path("~/.app_cache").expanduser())
-    max_items: int = Field(100)
-    
-    class Config:
-        arbitrary_types_allowed = True
-
-# 3. Main Configuration Entry Point
-class AppConfig(BaseModel):
+# Main Configuration Entry Point
+class OctaneConfig(BaseModel):
     """The main configuration object, bringing all settings together."""
     general: GeneralSettings = Field(default_factory=GeneralSettings)
-    features: FeatureSettings = Field(default_factory=FeatureSettings)
-    
 
 # --- LOGGING SETUP ---
 
-def setup_logging(config: AppConfig):
+def setup_logging(config: OctaneConfig):
     """Configures the root logger based on the loaded settings."""
     root_logger = logging.getLogger()
     
@@ -102,16 +91,12 @@ def load_environment_variables() -> Dict[str, Any]:
     # Helper to shorten the getenv call
     def get(key): return clean_env_value(os.getenv(f"{PROJECT_ENV_PREFIX}{key}"))
 
-    # Define your mapping here. This mimics the structure of AppConfig.
+    # Define your mapping here. This mimics the structure of OctaneConfig.
     mapping = {
         "general": {
             "debug": get("DEBUG"),
             "log_level": get("LOG_LEVEL"),
             "suppress_user_warnings": get("SUPPRESS_WARNINGS"),
-        },
-        "features": {
-            "enable_cache": get("CACHE_ENABLED"),
-            "cache_dir": get("CACHE_DIR"),
         }
     }
 
@@ -131,7 +116,7 @@ def load_environment_variables() -> Dict[str, Any]:
 
 # --- THE UNIFIED LOADER ---
 
-def load_config(path: str | Path | None = None) -> AppConfig:
+def load_config(path: str | Path | None = None) -> OctaneConfig:
     """
     Loads configuration from YAML and environment variables, 
     providing defaults for missing values.
@@ -139,16 +124,16 @@ def load_config(path: str | Path | None = None) -> AppConfig:
     # A temporary basic logger to catch early messages logged before logger initialization via setup_logging.
     logging.basicConfig(level=logging.INFO, format="[%(levelname)s] [%(name)s] %(message)s")
 
-    # 1. Determine config path
+    # Determine config path
     if path:
         config_path = Path(path)
     else:
         config_path = get_project_root() / "config" / DEFAULT_CONFIG_FILE
 
-    # 2. Start with Pydantic Defaults
-    final_config_dict = AppConfig().model_dump()
+    # Start with Pydantic Defaults
+    final_config_dict = OctaneConfig().model_dump()
 
-    # 3. Merge YAML (if exists)
+    # Merge YAML (if exists)
     try:
         if config_path.exists():
             with open(config_path, 'r') as f:
@@ -163,13 +148,13 @@ def load_config(path: str | Path | None = None) -> AppConfig:
     except Exception as e:
         logger.error(f"Error reading YAML config: {e}. Using defaults.")
 
-    # 4. Merge Environment Variables (Highest Priority)
+    # Merge Environment Variables (Highest Priority)
     env_vars = load_environment_variables()
     final_config_dict = deep_merge(env_vars, final_config_dict)
 
-    # 5. Validate and Return
+    # Validate and Return
     try:
-        config = AppConfig(**final_config_dict)
+        config = OctaneConfig(**final_config_dict)
 
         setup_logging(config)
         if config.general.suppress_user_warnings:
@@ -180,6 +165,8 @@ def load_config(path: str | Path | None = None) -> AppConfig:
     except ValidationError as e:
         # Fallback mechanism if env vars or yaml are invalid
         logger.warning(f"CRITICAL: Configuration validation failed: {e}. Falling back to safe defaults.")
-        fallback_config = AppConfig()
+        fallback_config = OctaneConfig()
         setup_logging(fallback_config)
         return fallback_config
+    
+config = load_config()
