@@ -128,6 +128,9 @@ class FightsManifest(BaseModel):
     validation_log: List[ValidationError] = Field(default_factory=list, description="Contains the details of all fights that couldn't be validated. Failed fights won't be preprocessed")
     skip_files: List[str] = Field(default_factory=list, description="Files in this list won't be preprocessed.")
 
+    def get_fight(self, fight_id: str) -> FightEntry:
+        return next (f for f in self.fights if f.fight_id == fight_id)
+
     # @model_validator(mode="after")
     # def create_skip_list(self):
     #     if not self.validation_log: return self
