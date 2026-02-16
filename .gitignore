@@ -213,3 +213,5 @@ local_testing
 models/*
 !models/.gitkeep
 notes.txt
+runs/
+.vscode/
