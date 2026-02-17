@@ -1,0 +1,7 @@
+general:
+  debug: false
+  log_level: INFO
+  supress_user_warnings: true
+
+data_settings:
+  data_dir: data # project root is computed in the config.py (assumes original project structure)
