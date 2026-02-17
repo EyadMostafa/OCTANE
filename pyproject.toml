@@ -15,17 +15,24 @@ authors = [
 dependencies = [
     "openpyxl>=3.1.5",
     "pandas>=3.0.0",
+    "requests>=2.32.5",
     "bs4>=0.0.2", 
     "pathlib>=1.0.1",
     "python-dotenv>=1.2.1",
-    "pydantic>=2.12.5"
+    "pydantic>=2.12.5",
+    "PyYaml>=6.0.3",
+    "tqdm>=4.67.3",
+    "opencv-python>=4.13.0.92"
     # "torch>=2.1.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "ipykernel>=6.25.0",
-    "tqdm>=4.67.3"
+]
+
+data_engine = [
+    "ipywidgets>=8.1.8"
 ]
 
 [tool.setuptools.packages.find]
