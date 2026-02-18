@@ -79,6 +79,9 @@ class RoundData(BaseModel):
     """Container for stats occurring in a specific round."""
     round_number: int = Field(..., description="The ordinal number of the round (1, 2, 3...).")
     duration: str = Field(..., description="Official duration of the round in 'MM:SS' (usually 5:00).")
+    round_start: Optional[str] = Field(None, description="Round start timestamp, populated by the extract_rounds script")
+    round_end: Optional[str] = Field(None, description="Round end timestamp, populated by the extract_rounds script")
+    round_path: Optional[str] = Field(None, description="Relative path to the video file in the data directory, populated by the extract_rounds script")
     fighter_a_stats: FighterRoundPerformance = Field(..., description="Stats for the first fighter (usually left column/red corner).")
     fighter_b_stats: FighterRoundPerformance = Field(..., description="Stats for the second fighter (usually right column/blue corner).")
 
@@ -97,9 +100,14 @@ class FightMetadata(BaseModel):
 
 class ValidationError(BaseModel):
     """Results from the internal health check process."""
-    fight_name: str = Field(..., description="Current integrity status of the file.")
-    extension: str = Field(..., description="The extension of the file")
+    fight_name: str = Field(..., description="The name of the file.")
+    extension: str = Field(..., description="The extension of the file.")
     issue: str = Field(default_factory=list, description="The detected issue that led to a failed validation")
+
+class SegmentationError(BaseModel):
+    """Results from the internal health check process."""
+    fight_id: str = Field(..., description="The ID of the fight.")
+    issue: str = Field(default_factory=list, description="The detected issue that led to a failed segmentation")
 
 class FightEntry(BaseModel):
     """Root object representing a fully hydrated fight record."""
@@ -119,17 +127,29 @@ class FightEntry(BaseModel):
     def check_round_order(cls, v: List[RoundData]) -> List[RoundData]:
         """Ensures rounds are sorted sequentially."""
         return sorted(v, key=lambda x: x.round_number)
+    
+    def get_round_duration(self, round_number: int) -> int | None:
+        if round_number > self.metadata.final_round: return None
+
+        duration = next((r.duration for r in self.rounds if r.round_number == round_number))
+        m, s = map(int, duration.split(':'))
+
+        return (60 * m) + s
 
 class FightsManifest(BaseModel):
     """The master manifest file containing all fights in the dataset."""
     version: str = Field("1.0", description="Schema version of the manifest.")
     generated_at: datetime = Field(default_factory=datetime.now, description="Timestamp when the manifest was built.")
     fights: List[FightEntry] = Field(..., description="Collection of all processed fights.")
-    validation_log: List[ValidationError] = Field(default_factory=list, description="Contains the details of all fights that couldn't be validated. Failed fights won't be preprocessed")
+    validation_log: List[ValidationError | SegmentationError] = Field(default_factory=list, description="Contains the details of all fights that couldn't be validated. Failed fights won't be preprocessed")
     skip_files: List[str] = Field(default_factory=list, description="Files in this list won't be preprocessed.")
 
-    def get_fight(self, fight_id: str) -> FightEntry:
-        return next (f for f in self.fights if f.fight_id == fight_id)
+    def get_fight(self, fight_id: str) -> FightEntry | None:
+        return next ((f for f in self.fights if f.fight_id == fight_id), None)
+    
+    def get_fight_by_hash(self, hash: str) -> FightEntry | None:
+        return next ((f for f in self.fights if (f.fight_id).split('_')[2] == hash), None)
+
 
     # @model_validator(mode="after")
     # def create_skip_list(self):
