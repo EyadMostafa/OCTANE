@@ -17,15 +17,15 @@ from schemas.fights_manifest import *
 logger = logging.getLogger(__name__)
 
 current_script_dir = Path(__file__).resolve().parent
-PROJECT_ROOT = current_script_dir.parent.parent
-
-FIGHTS_DATASET_PATH = PROJECT_ROOT / "data" / "fights_dataset"
-FIGHTS_PATH = FIGHTS_DATASET_PATH / "fights"
-
-EXISTING_FILES = [p for p in FIGHTS_PATH.glob("*.webm")]
-MAPPING = pd.read_excel(FIGHTS_DATASET_PATH/"metadata/mapping.xlsx", usecols=['name', 'link'], index_col=False)
 
 SUPPORTED_EXTENSIONS = ['.webm']
+
+EXISTING_FILES = [
+    p for p in config.dataset_settings.fights.iterdir()
+    if p.suffix.lower() in SUPPORTED_EXTENSIONS
+]
+MAPPING = pd.read_excel(config.dataset_settings.fights_metadata/"mapping.xlsx", usecols=['name', 'link'], index_col=False)
+
 
 WEIGHT_CLASSES = [
     "strawweight", "flyweight", "bantamweight",
@@ -484,10 +484,20 @@ def _scrape_fight_data(url: str, fight_path: Path) -> FightEntry:
     except Exception as e:
         raise ValueError(f"Failed to scrape fight data! Reason: {e}")
 
-def generate_manifest():
+def generate_manifest(process_skipped_files: bool = False):
     fights = []
     validation_log = []
     skip_files = []
+
+    fights_manifest = None
+    manifest_path = config.dataset_settings.fights_metadata / "manifest.json"
+    manifest_exists = manifest_path.exists()
+
+    if manifest_exists:
+        try:
+            fights_manifest = FightsManifest.model_validate_json(manifest_path.read_text()) 
+        except Exception as e:
+            raise ValueError(f"Existing manifest is corrupted, delete it for a new one to be created. Reason: {e}")            
 
     def create_validation_error(file: Path, issue: str):
         validation_error = ValidationError(
@@ -498,7 +508,10 @@ def generate_manifest():
         validation_log.append(validation_error)
         skip_files.append(str(file))
 
-    for file in tqdm(EXISTING_FILES, desc="Generating manifest"):
+    for file in tqdm(EXISTING_FILES, desc="Generating manifest..."):
+
+        if not process_skipped_files and manifest_exists and str(file) in fights_manifest.skip_files: continue
+
         try:
             file_name, file_stem, file_extension = file.name, file.stem, file.suffix
 
@@ -511,6 +524,10 @@ def generate_manifest():
                 continue
 
             url = MAPPING[MAPPING['name'] == file_stem].iloc[0].link
+            url_hash = url.split('/')[-1] 
+
+            if manifest_exists and fights_manifest.get_fight_by_hash(url_hash): 
+                continue
 
             fight_entry = _scrape_fight_data(url, file)
 
@@ -527,18 +544,23 @@ def generate_manifest():
             create_validation_error(file, f"Failed to generate manifest for {file}! Reason: {e}")
 
     try:
-        fights_manifest = FightsManifest(
-            fights=fights,
-            validation_log=validation_log,
-            skip_files=skip_files
-        )
+        if manifest_exists:
+            fights_manifest.fights += fights
+            fights_manifest.validation_log += validation_log
+            fights_manifest.skip_files += skip_files
+        else:
+            fights_manifest = FightsManifest(
+                fights=fights,
+                validation_log=validation_log,
+                skip_files=skip_files
+            )
 
         manifest_json = fights_manifest.model_dump_json(indent=2)
-        (FIGHTS_DATASET_PATH / "metadata/manifest.json").write_text(manifest_json)
+        manifest_path.write_text(manifest_json)
 
     except Exception as e:
         raise ValueError(f"Failed to generate fights manifest! Reason: {e}")
 
 
 if __name__ == '__main__':
-    generate_manifest()
+    generate_manifest(process_skipped_files=False)
