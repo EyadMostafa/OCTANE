@@ -91,6 +91,11 @@ class DataSettings(BaseModel):
     def rounds(self) -> Path:
         return self.fights_dataset / "rounds"
 
+    @computed_field
+    @property
+    def pose_finetune(self) -> Path:
+        return self.fights_dataset / "pose_finetune"
+
 
 # Main Configuration Entry Point
 class OctaneConfig(BaseModel):
