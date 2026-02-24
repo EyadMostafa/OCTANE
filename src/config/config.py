@@ -45,8 +45,6 @@ def clean_env_value(value: str | None) -> str | None:
     """Helper to treat empty strings or 'None' strings as actual None."""
     return value if value not in ("", "None", None) else None
 
-# --- PYDANTIC MODELS: CONFIGURATION SCHEMA ---
-
 class GeneralSettings(BaseModel):
     debug: bool = Field(False, description="Enable verbose debug logging.")
     log_level: str = Field("INFO", description="Logging level (DEBUG, INFO, WARNING, ERROR).")
@@ -62,15 +60,11 @@ class DataSettings(BaseModel):
             self.data_dir = self.project_root / "data"
         return self
     
-    # ---- DATASETS ROOTS ----
-
     @computed_field
     @property
     def fights_dataset(self) -> Path:
         return self.data_dir / "fights_dataset"
-
-    # ---- SUBDIRECTORIES ----
-
+    
     @computed_field
     @property
     def fights_metadata(self) -> Path:
@@ -96,14 +90,10 @@ class DataSettings(BaseModel):
     def pose_finetune(self) -> Path:
         return self.fights_dataset / "pose_finetune"
 
-
-# Main Configuration Entry Point
 class OctaneConfig(BaseModel):
     """The main configuration object, bringing all settings together."""
     general: GeneralSettings = Field(default_factory=GeneralSettings)
     dataset_settings: DataSettings = Field(default_factory=DataSettings)
-
-# --- LOGGING SETUP ---
 
 def setup_logging(config: OctaneConfig):
     """Configures the root logger based on the loaded settings."""
@@ -126,6 +116,8 @@ def setup_logging(config: OctaneConfig):
 
     logger.debug(f"Logger initialized. Level: {log_level_str}")
 
+    logging.getLogger('matplotlib').setLevel(logging.WARNING)
+
 # --- ENV VAR MAPPING ---
 
 def load_environment_variables() -> Dict[str, Any]:
@@ -136,7 +128,6 @@ def load_environment_variables() -> Dict[str, Any]:
     # Helper to shorten the getenv call
     def get(key): return clean_env_value(os.getenv(f"{PROJECT_ENV_PREFIX}{key}"))
 
-    # Define your mapping here. This mimics the structure of OctaneConfig.
     mapping = {
         "general": {
             "debug": get("DEBUG"),
@@ -162,8 +153,6 @@ def load_environment_variables() -> Dict[str, Any]:
 
     return clean_nested_dict(mapping)
 
-# --- THE UNIFIED LOADER ---
-
 def load_config(path: str | Path | None = None) -> OctaneConfig:
     """
     Loads configuration from YAML and environment variables, 
@@ -172,7 +161,6 @@ def load_config(path: str | Path | None = None) -> OctaneConfig:
     # A temporary basic logger to catch early messages logged before logger initialization via setup_logging.
     logging.basicConfig(level=logging.INFO, format="[%(levelname)s] [%(name)s] %(message)s")
 
-    # Determine config path
     if path:
         config_path = Path(path)
     else:
