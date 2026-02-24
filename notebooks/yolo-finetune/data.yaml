@@ -1,8 +1,8 @@
-path: E:/OCTANE/dataset
+path: /content/OCTANE/data/fights_dataset/test_finetune
 
-train: images/train  
-val: images/val      
-test: images/test
+train: all/train
+val: all/val      
+test: all/test
 
 nc: 2
 names:
