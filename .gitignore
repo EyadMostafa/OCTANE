@@ -216,3 +216,6 @@ notes.txt
 runs/
 .vscode/
 docs/
+notebooks/test.ipynb
+notebooks/test.webm
+notebooks/*.pt
