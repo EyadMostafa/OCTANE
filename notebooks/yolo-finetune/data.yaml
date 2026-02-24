@@ -1,4 +1,4 @@
-path: /content/OCTANE/data/fights_dataset/test_finetune
+path: /content/test_finetune
 
 train: train/images
 val: val/images
