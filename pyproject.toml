@@ -13,10 +13,8 @@ authors = [
     { name = "Eyad Mostafa", email = "eyadbu3@gmail.com" }
 ]
 dependencies = [
-    "openpyxl>=3.1.5",
     "pandas>=3.0.0",
-    "requests>=2.32.5",
-    "bs4>=0.0.2", 
+    "requests>=2.32.5", 
     "pathlib>=1.0.1",
     "python-dotenv>=1.2.1",
     "pydantic>=2.12.5",
@@ -27,12 +25,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+
 dev = [
-    "ipykernel>=6.25.0",
 ]
 
 data_engine = [
-    "ipywidgets>=8.1.8"
+    "openpyxl>=3.1.5",
+    "bs4>=0.0.2",
+    "ipykernel>=6.25.0",
+    "ipywidgets>=8.1.8",
+    "albumentations>=2.0.8"
 ]
 
 [tool.setuptools.packages.find]
