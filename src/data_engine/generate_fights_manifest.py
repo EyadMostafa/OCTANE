@@ -418,7 +418,7 @@ def _scrape_fight_data(url: str, fight_path: Path) -> FightEntry:
                 knockdowns = grappling_subset[GrapplingStatsKeys.KnockDowns]
 
                 round_performance = FighterRoundPerformance(
-                    fighter_name=fighter,
+                    fighter_name=fighter_a if fighter == "fighter_a" else fighter_b,
                     knockdowns=knockdowns,
                     striking=striking,
                     grappling=grappling
