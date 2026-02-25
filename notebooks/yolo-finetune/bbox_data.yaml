@@ -1,0 +1,10 @@
+path: /content/test_finetune_bbox
+
+train: train/images
+val: val/images
+test: test/images
+
+nc: 2
+names:
+  0: fighter
+  1: official

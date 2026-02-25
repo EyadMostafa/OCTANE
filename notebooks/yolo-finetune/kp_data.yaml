@@ -1,0 +1,13 @@
+path: /content/test_finetune
+
+train: train/images
+val: val/images
+test: test/images
+
+nc: 2
+names:
+  0: fighter
+  1: official
+
+kpt_shape: [17, 3]
+flip_idx: [0, 2, 1, 4, 3, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16, 15]
