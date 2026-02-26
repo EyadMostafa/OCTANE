@@ -1,6 +1,6 @@
 outs:
-- md5: e6025a903b44954b3d00fe6a53ac9ae2.dir
-  size: 27996027791
-  nfiles: 2387
+- md5: 95a08b355d2f053f1f259256eadd4445.dir
+  size: 26500899997
+  nfiles: 2889
   hash: md5
   path: fights_dataset
