@@ -219,3 +219,4 @@ docs/
 notebooks/test.ipynb
 notebooks/test.webm
 notebooks/*.pt
+nle_config.json
