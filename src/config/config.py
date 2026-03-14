@@ -90,6 +90,11 @@ class DataSettings(BaseModel):
     def pose_finetune(self) -> Path:
         return self.fights_dataset / "pose_finetune"
 
+    @computed_field
+    @property
+    def yolo_finetune_bbox(self) -> Path:
+        return self.fights_dataset / "yolo_finetune_bbox"
+
 class OctaneConfig(BaseModel):
     """The main configuration object, bringing all settings together."""
     general: GeneralSettings = Field(default_factory=GeneralSettings)
