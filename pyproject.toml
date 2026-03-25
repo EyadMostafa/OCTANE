@@ -7,7 +7,7 @@ name = "octane"
 version = "0.1.0"
 description = "A real-time MMA Computer Vision Intelligence System for strike detection, pose estimation, and tactical analytics."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12.1"
 license = { text = "MIT" }
 authors = [
     { name = "Eyad Mostafa", email = "eyadbu3@gmail.com" }

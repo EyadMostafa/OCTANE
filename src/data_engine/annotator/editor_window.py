@@ -16,7 +16,6 @@ from src.data_engine.annotator.workers import FrameCache, PrefetchWorker
 from src.data_engine.annotator.dialogs import ExportDialog
 
 try:
-    # Ensure this path matches where your temporal_schema.py actually lives
     from src.schemas.temporal_schema import TemporalSequence, FramePose, ClipMetadata, ExchangeTaxonomy
 except ImportError:
     print("WARNING: temporal_schema.py not found. Temporal JSON export will fail.")
